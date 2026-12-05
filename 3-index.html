@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELORA · لوحة الإدارة</title>
+<meta name="theme-color" content="#623434">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#623434; --accent-2:#8a4a4a; --ink:#2b1414; --muted:#8a6f6f;
+  --line:#ecdede; --bg:#fbf6f6; --card:#fff; --ok:#116b2b; --bad:#a11;
+  --radius:16px; --shadow:0 2px 10px rgba(98,52,52,.06), 0 8px 30px rgba(98,52,52,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.6 "Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:inherit}
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:30;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff; padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 2px 14px rgba(98,52,52,.18);
+}
+header .brand{font-weight:700;letter-spacing:.5px;font-size:19px;line-height:1.2}
+header .sub{font-size:12px;opacity:.82;font-weight:400}
+header .sp{flex:1}
+.btn{
+  border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;
+  background:var(--accent);color:#fff;cursor:pointer;transition:transform .06s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
+.btn.on-dark{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.icon{padding:8px 10px;font-size:15px}
+main{max-width:1120px;margin:0 auto;padding:16px}
+/* ---------- login ---------- */
+.login-wrap{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px 16px}
+.login{
+  width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 22px;text-align:center;
+}
+.login .lock{
+  width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
+  background:#f6eaea;color:var(--accent);font-size:24px;
+}
+.login h2{margin:0 0 4px;font-size:20px}
+.login p{margin:0 0 18px;color:var(--muted);font-size:13px}
+label{display:block;text-align:right;font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:600}
+input,textarea,select{
+  width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;
+  background:#fff;color:var(--ink);
+}
+input:focus,textarea:focus,select:focus{outline:0;border-color:#c99;box-shadow:0 0 0 3px rgba(200,153,153,.25)}
+.login .btn{width:100%;margin-top:14px;padding:12px}
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 16px}
+.search{position:relative;flex:1 1 240px}
+.search input{padding-inline-start:38px}
+.search span{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--accent);
+  border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.count{color:var(--muted);font-size:13px;margin:0 2px 10px}
+/* ---------- product grid ---------- */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+}
+.card .ph{position:relative;background:#f4eaea;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph .none{color:#c3a9a9;font-size:13px}
+.card .ph .badge{
+  position:absolute;inset-block-start:10px;inset-inline-start:10px;background:rgba(255,255,255,.94);
+  border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--accent);
+}
+.card .ph .off{background:rgba(161,17,17,.9);color:#fff}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .cat{font-size:12px;color:var(--muted);font-weight:600}
+.card .ttl{font-weight:700;font-size:15px;line-height:1.45}
+.card .price{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.card .price b{font-size:17px}
+.card .price s{color:var(--muted);font-size:13px}
+.card .desc{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .actions{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.card .actions .btn{flex:1}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.switch input{width:auto;margin:0}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:34px 18px;text-align:center;color:var(--muted)}
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(43,20,20,.45);padding:0}
+.modal.open{display:flex}
+.sheet{
+  background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 18px 22px;
+  max-height:92vh;overflow:auto;animation:up .18s ease;
+}
+@keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.sheet .field{margin-bottom:12px}
+.sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .foot{display:flex;gap:10px;margin-top:8px}
+.sheet .foot .btn{flex:1;padding:12px}
+@media(min-width:640px){
+  .modal{align-items:center;padding:18px}
+  .sheet{border-radius:20px}
+}
+/* ---------- toasts ---------- */
+#toasts{position:fixed;inset-block-start:14px;inset-inline:0;z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.toast{
+  max-width:min(92vw,420px);background:#2b1414;color:#fff;border-radius:12px;padding:10px 16px;
+  font-size:14px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.22);animation:in .16s ease;
+}
+.toast.ok{background:#116b2b}
+.toast.err{background:#a11}
+@keyframes in{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.hide{display:none!important}
+footer{max-width:1120px;margin:0 auto;padding:6px 16px 28px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+
+<header>
+  <div>
+    <div class="brand">ELORA · لوحة الإدارة</div>
+    <div class="sub">شيت ELORA TEST · نسخة تجريبية</div>
+  </div>
+  <div class="sp"></div>
+  <button id="logoutBtn" class="btn small on-dark hide">خروج</button>
+</header>
+
+<!-- login -->
+<div id="loginView" class="login-wrap">
+  <div class="login">
+    <div class="lock">🔒</div>
+    <h2>ادخل بكلمة سر الأدمن</h2>
+    <p>الكلمة بتتأكد على السيرفر، ومش بتتخزن في الصفحة ولا في المتصفح.</p>
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••" inputmode="text">
+    <button id="loginBtn" class="btn">دخول</button>
+  </div>
+</div>
+
+<!-- app -->
+<main id="appView" class="hide">
+  <div class="toolbar">
+    <div class="search">
+      <span>⌕</span>
+      <input id="q" type="search" placeholder="ابحث باسم المنتج أو القسم...">
+    </div>
+    <button id="newBtn" class="btn">+ منتج جديد</button>
+  </div>
+  <div id="chips" class="chips"></div>
+  <div id="count" class="count"></div>
+  <div id="grid" class="grid"></div>
+</main>
+
+<footer>
+  الصفحة دي بتكلم Apps Script بيعدّل صفوف المنتجات في شيت ELORA TEST بس. صور المنتجات بتترفع على Drive في فولدر "ELORA photos" وبتتاح لأي حد معاه اللينك.
+</footer>
+
+<!-- edit modal -->
+<div id="editModal" class="modal">
+  <div class="sheet">
+    <h3>تعديل المنتج <span id="editId" style="color:var(--muted);font-weight:400"></span></h3>
+    <div class="field"><label for="eTitle">الاسم</label><input id="eTitle"></div>
+    <div class="field"><label for="eCat">القسم</label><input id="eCat"></div>
+    <div class="field two">
+      <div><label for="ePrice">السعر</label><input id="ePrice" type="number" min="0" step="1"></div>
+      <div><label for="eOld">قبل الخصم</label><input id="eOld" type="number" min="0" step="1"></div>
+    </div>
+    <div class="field"><label for="eDesc">الوصف</label><textarea id="eDesc" rows="3"></textarea></div>
+    <div class="foot">
+      <button id="editCancel" class="btn ghost">إلغاء</button>
+      <button id="editSave" class="btn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- add modal -->
+<div id="addModal" class="modal">
+  <div class="sheet">
+    <h3>إضافة منتج</h3>
+    <div class="field"><label for="nTitle">الاسم *</label><input id="nTitle" placeholder="Pink pearl lip gloss"></div>
+    <div class="field"><label for="nCat">القسم</label><input id="nCat" placeholder="Lip gloss"></div>
+    <div class="field two">
+      <div><label for="nPrice">السعر *</label><input id="nPrice" type="number" min="0" step="1" placeholder="140"></div>
+      <div><label for="nOld">قبل الخصم</label><input id="nOld" type="number" min="0" step="1"></div>
+    </div>
+    <div class="field"><label for="nDesc">الوصف</label><textarea id="nDesc" rows="2"></textarea></div>
+    <div class="field"><label for="nImg">صورة المنتج (اختياري)</label><input id="nImg" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    <div class="foot">
+      <button id="addCancel" class="btn ghost">إلغاء</button>
+      <button id="addSave" class="btn">إضافة</button>
+    </div>
+  </div>
+</div>
+
+<input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp" class="hide">
+
+<script>
+/* ====== الإعداد ====== */
+var API = "https://script.google.com/macros/s/AKfycbyJoGiylQLUZz1_Br0aZaciQ2P2ByBZ2OyTPcl3X9Q1vUyHa-BhbwZDPCItfI0DdpB2/exec";
+/* كلمة السر مش موجودة في الصفحة ومش بتتخزن: بتفضل في الذاكرة طول ما الصفحة مفتوحة. */
+
+var pw = "";              // in memory only
+var products = [];
+var filterCat = "";
+var query = "";
+var photoTargetId = null; // product awaiting a new image
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+
+/* ====== toasts ====== */
+function toast(text, kind){
+  var el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.textContent = text;
+  $("toasts").appendChild(el);
+  setTimeout(function(){
+    el.style.transition = "opacity .25s ease, transform .25s ease";
+    el.style.opacity = "0"; el.style.transform = "translateY(-6px)";
+    setTimeout(function(){ el.remove(); }, 260);
+  }, kind === "err" ? 4200 : 2400);
+}
+
+/* ====== api ====== */
+function call(action, payload){
+  var body = Object.assign({action:action, password:pw}, payload || {});
+  return fetch(API, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"}, // simple request: no CORS preflight
+    body: JSON.stringify(body),
+    redirect:"follow"
+  }).then(function(r){
+    return r.text().then(function(t){
+      try { return JSON.parse(t); }
+      catch(e){ throw new Error("رد غير متوقع من السيرفر"); }
+    });
+  });
+}
+function errText(e){
+  var m = {
+    wrong_password:"كلمة السر غلط.", locked:"محاولات كتير غلط. استنى 15 دقيقة.",
+    title_required:"الاسم مطلوب.", price_required:"السعر مطلوب.", product_not_found:"المنتج مش موجود.",
+    bad_image_type:"نوع الصورة مش مدعوم (PNG/JPG/WEBP).", image_too_big:"الصورة كبيرة أوي (الحد ~4MB)."
+  };
+  var k = String(e && e.message || e);
+  if (m[k]) return m[k];
+  if (/^missing_column_/.test(k)) return "الشيت ناقصه عمود: " + k.replace("missing_column_","");
+  if (/^bad_/.test(k)) return "قيمة غير صحيحة: " + k;
+  if (/^too_long_/.test(k)) return "النص طويل أوي.";
+  return k;
+}
+
+/* ====== login ====== */
+function doLogin(){
+  var v = $("pw").value.trim();
+  if (!v){ toast("اكتب كلمة السر", "err"); return; }
+  pw = v;
+  $("loginBtn").disabled = true;
+  call("list").then(function(res){
+    $("loginBtn").disabled = false;
+    if (!res.ok){ pw = ""; toast(errText(res.error), "err"); return; }
+    $("pw").value = "";
+    $("loginView").classList.add("hide");
+    $("appView").classList.remove("hide");
+    $("logoutBtn").classList.remove("hide");
+    products = res.products || [];
+    render();
+    toast("أهلاً بيك 👋", "ok");
+  }).catch(function(e){
+    $("loginBtn").disabled = false; pw = "";
+    toast("مش قادر أوصل للسيرفر: " + e.message, "err");
+  });
+}
+$("loginBtn").addEventListener("click", doLogin);
+$("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") doLogin(); });
+$("logoutBtn").addEventListener("click", function(){
+  pw = ""; products = [];
+  $("appView").classList.add("hide");
+  $("logoutBtn").classList.add("hide");
+  $("loginView").classList.remove("hide");
+});
+
+/* ====== render ====== */
+function cats(){
+  var seen = {}, out = [];
+  products.forEach(function(p){
+    var c = String(p.category || "").trim();
+    if (c && !seen[c]){ seen[c] = 1; out.push(c); }
+  });
+  return out;
+}
+function renderChips(){
+  var list = cats();
+  var html = '<button class="chip' + (filterCat === "" ? " active" : "") + '" data-cat="">الكل</button>';
+  list.forEach(function(c){
+    html += '<button class="chip' + (filterCat === c ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+  });
+  $("chips").innerHTML = html;
+}
+function visible(){
+  var q = query.trim().toLowerCase();
+  return products.filter(function(p){
+    if (filterCat && String(p.category || "").trim() !== filterCat) return false;
+    if (!q) return true;
+    return (String(p.title||"") + " " + String(p.category||"") + " " + String(p.description||"")).toLowerCase().indexOf(q) >= 0;
+  });
+}
+function money(v){ return v === "" || v === null || v === undefined ? "" : String(v); }
+
+function render(){
+  renderChips();
+  var list = visible();
+  $("count").textContent = list.length + " من " + products.length + " منتج";
+  if (!list.length){
+    $("grid").innerHTML = '<div class="empty">مفيش منتجات مطابقة. جرّب بحث تاني أو ضيف منتج جديد.</div>';
+    return;
+  }
+  $("grid").innerHTML = list.map(function(p){
+    var out = String(p.available).toLowerCase() === "no";
+    var oldP = money(p.old_price);
+    var img = p.image
+      ? '<img src="' + esc(p.image) + '" alt="" loading="lazy">'
+      : '<span class="none">مفيش صورة</span>';
+    var badge = out
+      ? '<span class="badge off">خلص</span>'
+      : (oldP && Number(oldP) > Number(p.price) ? '<span class="badge">عرض</span>' : "");
+    return ''
+      + '<article class="card" data-id="' + esc(p.id) + '">'
+      +   '<div class="ph">' + img + badge + '</div>'
+      +   '<div class="body">'
+      +     '<div class="cat">' + esc(p.category || "بدون قسم") + '</div>'
+      +     '<div class="ttl">' + esc(p.title) + '</div>'
+      +     (p.description ? '<div class="desc">' + esc(p.description) + '</div>' : "")
+      +     '<div class="price"><b>' + esc(money(p.price)) + ' ج.م</b>' + (oldP ? '<s>' + esc(oldP) + ' ج.م</s>' : "") + '</div>'
+      +     '<label class="switch"><input type="checkbox" data-avail ' + (out ? "" : "checked") + '> متاح للبيع</label>'
+      +     '<div class="actions">'
+      +       '<button class="btn small ghost" data-edit>تعديل</button>'
+      +       '<button class="btn small ghost" data-photo>تغيير الصورة</button>'
+      +     '</div>'
+      +   '</div>'
+      + '</article>';
+  }).join("");
+}
+
+$("chips").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cat]");
+  if (!b) return;
+  filterCat = b.getAttribute("data-cat");
+  render();
+});
+$("q").addEventListener("input", function(){ query = $("q").value; render(); });
+
+$("grid").addEventListener("click", function(e){
+  var card = e.target.closest(".card");
+  if (!card) return;
+  var id = card.getAttribute("data-id");
+  var p = products.filter(function(x){ return String(x.id) === String(id); })[0];
+  if (!p) return;
+  if (e.target.closest("[data-edit]")) openEdit(p);
+  if (e.target.closest("[data-photo]")){ photoTargetId = id; $("photoInput").value = ""; $("photoInput").click(); }
+});
+
+/* availability toggle: saves immediately */
+$("grid").addEventListener("change", function(e){
+  var box = e.target.closest("[data-avail]");
+  if (!box) return;
+  var card = box.closest(".card"), id = card.getAttribute("data-id");
+  var val = box.checked ? "yes" : "no";
+  box.disabled = true;
+  call("update", {id:id, fields:{available:val}}).then(function(res){
+    box.disabled = false;
+    if (!res.ok){ box.checked = !box.checked; toast(errText(res.error), "err"); return; }
+    var p = products.filter(function(x){ return String(x.id) === String(id); })[0];
+    if (p) p.available = val;
+    toast(val === "yes" ? "المنتج رجع متاح" : "المنتج اتعلّم خلص", "ok");
+    render();
+  }).catch(function(e2){ box.disabled = false; box.checked = !box.checked; toast("مشكلة: " + e2.message, "err"); });
+});
+
+/* ====== edit ====== */
+var editId = null;
+function openEdit(p){
+  editId = p.id;
+  $("editId").textContent = "#" + p.id;
+  $("eTitle").value = p.title || "";
+  $("eCat").value = p.category || "";
+  $("ePrice").value = money(p.price);
+  $("eOld").value = money(p.old_price);
+  $("eDesc").value = p.description || "";
+  $("editModal").classList.add("open");
+}
+$("editCancel").addEventListener("click", function(){ $("editModal").classList.remove("open"); });
+$("editSave").addEventListener("click", function(){
+  var fields = {
+    title: $("eTitle").value.trim(), category: $("eCat").value.trim(),
+    price: $("ePrice").value.trim(), old_price: $("eOld").value.trim(),
+    description: $("eDesc").value.trim()
+  };
+  if (!fields.title){ toast("الاسم مطلوب", "err"); return; }
+  if (fields.price === ""){ toast("السعر مطلوب", "err"); return; }
+  var btn = $("editSave"); btn.disabled = true;
+  call("update", {id:editId, fields:fields}).then(function(res){
+    btn.disabled = false;
+    if (!res.ok){ toast(errText(res.error), "err"); return; }
+    $("editModal").classList.remove("open");
+    toast("اتحفظ التعديل #" + editId, "ok");
+    refresh();
+  }).catch(function(e){ btn.disabled = false; toast("مشكلة: " + e.message, "err"); });
+});
+
+/* ====== add ====== */
+$("newBtn").addEventListener("click", function(){
+  ["nTitle","nCat","nPrice","nOld","nDesc"].forEach(function(k){ $(k).value = ""; });
+  $("nImg").value = "";
+  $("addModal").classList.add("open");
+});
+$("addCancel").addEventListener("click", function(){ $("addModal").classList.remove("open"); });
+function readFile(file){
+  return new Promise(function(ok, bad){
+    if (file.size > 4 * 1024 * 1024){ bad(new Error("الصورة أكبر من 4MB")); return; }
+    var fr = new FileReader();
+    fr.onload = function(){ var s = String(fr.result); ok({filename:file.name, mime:file.type, data:s.slice(s.indexOf(",")+1)}); };
+    fr.onerror = function(){ bad(new Error("مش قادر أقرأ الملف")); };
+    fr.readAsDataURL(file);
+  });
+}
+$("addSave").addEventListener("click", function(){
+  var fields = {
+    title: $("nTitle").value.trim(), category: $("nCat").value.trim(),
+    price: $("nPrice").value.trim(), old_price: $("nOld").value.trim(),
+    description: $("nDesc").value.trim(), available:"yes"
+  };
+  if (!fields.title){ toast("الاسم مطلوب", "err"); return; }
+  if (fields.price === ""){ toast("السعر مطلوب", "err"); return; }
+  var file = $("nImg").files[0];
+  var btn = $("addSave"); btn.disabled = true;
+  Promise.all([call("add", {fields:fields}), file ? readFile(file) : Promise.resolve(null)]).then(function(out){
+    var res = out[0], pic = out[1];
+    if (!res.ok) throw new Error(errText(res.error));
+    var newId = res.product && res.product.id;
+    if (pic && newId !== undefined && newId !== null){
+      return call("photo", {filename:pic.filename, mime:pic.mime, data:pic.data, id:newId}).then(function(pr){
+        if (!pr.ok) throw new Error(errText(pr.error));
+        return newId;
+      });
+    }
+    return newId;
+  }).then(function(id){
+    btn.disabled = false;
+    $("addModal").classList.remove("open");
+    toast("اتضاف المنتج #" + id + (file ? " مع الصورة" : ""), "ok");
+    refresh();
+  }).catch(function(e){ btn.disabled = false; toast(e.message, "err"); });
+});
+
+/* ====== change photo for one product ====== */
+$("photoInput").addEventListener("change", function(){
+  var file = this.files[0];
+  if (!file || photoTargetId === null) return;
+  var id = photoTargetId;
+  toast("بنرفع الصورة...");
+  readFile(file).then(function(pic){
+    return call("photo", {filename:pic.filename, mime:pic.mime, data:pic.data, id:id});
+  }).then(function(res){
+    if (!res.ok) throw new Error(errText(res.error));
+    toast("اتغيرت صورة #" + id, "ok");
+    refresh();
+  }).catch(function(e){ toast(e.message, "err"); });
+});
+
+/* ====== refresh ====== */
+function refresh(){
+  call("list").then(function(res){
+    if (!res.ok){ toast(errText(res.error), "err"); return; }
+    products = res.products || [];
+    render();
+  }).catch(function(e){ toast("مشكلة: " + e.message, "err"); });
+}
+</script>
+</body>
+</html>
