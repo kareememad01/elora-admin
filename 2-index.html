@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELORA · لوحة الإدارة</title>
+<style>
+:root{--accent:#623434;--ink:#2b1414;--line:#e7d9d9;--bg:#fdf8f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Tahoma,Arial,sans-serif}
+header{background:var(--accent);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.5px}
+header .sub{opacity:.8;font-size:12px}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:13px;margin:10px 0 4px;color:#6b4a4a}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid #c99;border-color:#c99}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;font:inherit;background:var(--accent);color:#fff}
+button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button.small{padding:6px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+#msg{margin-top:10px;font-size:13px;min-height:20px}
+#msg.err{color:#a11}
+#msg.ok{color:#116b2b}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-size:12px;color:#6b4a4a;font-weight:600}
+td img{width:44px;height:44px;object-fit:cover;border-radius:8px;background:#f3eaea}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px}
+.pill.yes{background:#e6f6ea;color:#116b2b}
+.pill.no{background:#fdeaea;color:#a11}
+.hide{display:none!important}
+.hint{font-size:12px;color:#8a6f6f;margin-top:6px}
+.wrap{overflow-x:auto}
+footer{max-width:1000px;margin:0 auto;padding:0 18px 30px;font-size:12px;color:#8a6f6f}
+</style>
+</head>
+<body>
+<header>
+  <h1>ELORA · لوحة الإدارة</h1>
+  <span class="sub">نسخة تجريبية — الشيت: ELORA TEST</span>
+</header>
+
+<main>
+  <!-- login -->
+  <section id="loginCard" class="card">
+    <b>ادخل بكلمة سر الأدمن</b>
+    <div class="hint">الكلمة بتتأكد على السيرفر، ومش بتتخزن في الصفحة ولا في المتصفح.</div>
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div class="row" style="margin-top:12px">
+      <button id="loginBtn">دخول</button>
+    </div>
+    <div id="loginMsg" class="hint"></div>
+  </section>
+
+  <!-- products -->
+  <section id="appCard" class="card hide">
+    <div class="row" style="align-items:center">
+      <b style="flex:2 1 200px">المنتجات</b>
+      <button id="reloadBtn" class="ghost small">تحديث</button>
+      <button id="logoutBtn" class="ghost small">خروج</button>
+    </div>
+    <div class="wrap" style="margin-top:10px">
+      <table id="tbl">
+        <thead><tr><th>صورة</th><th>#</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>قبل الخصم</th><th>متاح</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <!-- add -->
+  <section id="addCard" class="card hide">
+    <b>إضافة منتج</b>
+    <div class="row">
+      <div><label for="nTitle">الاسم *</label><input id="nTitle" placeholder="Pink pearl lip gloss"></div>
+      <div><label for="nCat">القسم</label><input id="nCat" placeholder="Lip gloss"></div>
+    </div>
+    <div class="row">
+      <div><label for="nPrice">السعر *</label><input id="nPrice" type="number" min="0" step="1" placeholder="140"></div>
+      <div><label for="nOld">السعر قبل الخصم</label><input id="nOld" type="number" min="0" step="1" placeholder=""></div>
+    </div>
+    <label for="nDesc">الوصف</label>
+    <textarea id="nDesc" rows="2" placeholder="Soft pink pearl shine"></textarea>
+    <label for="nImg">صورة المنتج (ملف من الجهاز)</label>
+    <input id="nImg" type="file" accept="image/png,image/jpeg,image/webp">
+    <div class="hint">الصورة بتترفع على Drive في فولدر "ELORA photos" ولينكها بيتكتب في خانة image. أقصى حجم ~4MB.</div>
+    <div class="row" style="margin-top:12px">
+      <button id="addBtn">إضافة المنتج</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  الصفحة دي بتكلم Apps Script بيعدّل صفوف المنتجات في شيت ELORA TEST بس. المتجر بيقرأ الشيت ويتحدث لوحده.
+</footer>
+
+<script>
+/* ====== الإعداد ====== */
+var API = "https://script.google.com/macros/s/AKfycbyJoGiylQLUZz1_Br0aZaciQ2P2ByBZ2OyTPcl3X9Q1vUyHa-BhbwZDPCItfI0DdpB2/exec";
+/* كلمة السر مش موجودة هنا ومش بتتخزن. بتفضل في الذاكرة طول ما الصفحة مفتوحة. */
+
+var pw = "";        // in-memory only
+var products = [];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+function setMsg(el, text, kind){ el.className = "hint " + (kind||""); el.textContent = text || ""; }
+
+function call(action, payload){
+  var body = Object.assign({action: action, password: pw}, payload || {});
+  return fetch(API, {
+    method: "POST",
+    // text/plain keeps it a "simple" request: no CORS preflight
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify(body),
+    redirect: "follow"
+  }).then(function(r){
+    return r.text().then(function(t){
+      try { return JSON.parse(t); }
+      catch(e){ throw new Error("رد غير متوقع من السيرفر"); }
+    });
+  });
+}
+
+function errText(e){
+  var m = {
+    wrong_password: "كلمة السر غلط.",
+    locked: "محاولات كتير غلط. استنى 15 دقيقة.",
+    title_required: "الاسم مطلوب.",
+    price_required: "السعر مطلوب.",
+    product_not_found: "المنتج مش موجود.",
+    bad_image_type: "نوع الصورة مش مدعوم (PNG أو JPG أو WEBP).",
+    image_too_big: "الصورة كبيرة أوي (الحد ~4MB)."
+  };
+  var k = String(e && e.message || e);
+  if (m[k]) return m[k];
+  if (/^missing_column_/.test(k)) return "الشيت ناقصه عمود: " + k.replace("missing_column_","");
+  if (/^bad_/.test(k)) return "قيمة غير صحيحة: " + k;
+  return k;
+}
+
+/* ====== login ====== */
+$("loginBtn").addEventListener("click", function(){
+  var v = $("pw").value.trim();
+  if (!v){ setMsg($("loginMsg"), "اكتب كلمة السر.", "err"); return; }
+  pw = v;
+  $("loginBtn").disabled = true;
+  setMsg($("loginMsg"), "بنجرب...");
+  call("list").then(function(res){
+    $("loginBtn").disabled = false;
+    if (!res.ok){ setMsg($("loginMsg"), errText(res.error), "err"); pw = ""; return; }
+    $("pw").value = "";
+    setMsg($("loginMsg"), "");
+    $("loginCard").classList.add("hide");
+    $("appCard").classList.remove("hide");
+    $("addCard").classList.remove("hide");
+    render(res.products || []);
+  }).catch(function(e){
+    $("loginBtn").disabled = false;
+    setMsg($("loginMsg"), "مش قادر أوصل للسيرفر: " + e.message, "err");
+    pw = "";
+  });
+});
+$("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") $("loginBtn").click(); });
+
+$("logoutBtn").addEventListener("click", function(){
+  pw = ""; products = [];
+  $("appCard").classList.add("hide");
+  $("addCard").classList.add("hide");
+  $("loginCard").classList.remove("hide");
+  setMsg($("loginMsg"), "");
+});
+
+/* ====== table ====== */
+function render(list){
+  products = list;
+  var tb = $("tbl").querySelector("tbody");
+  if (!list.length){
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#8a6f6f;padding:18px">مفيش منتجات لسه.</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(function(p){
+    var img = p.image ? '<img src="'+esc(p.image)+'" alt="">' : '<span style="font-size:11px;color:#aaa">—</span>';
+    var av = String(p.available).toLowerCase() === "no" ? '<span class="pill no">خلص</span>' : '<span class="pill yes">متاح</span>';
+    return '<tr data-id="'+esc(p.id)+'">'
+      + '<td>'+img+'</td>'
+      + '<td>'+esc(p.id)+'</td>'
+      + '<td><input data-f="title" value="'+esc(p.title)+'" style="min-width:150px"></td>'
+      + '<td><input data-f="category" value="'+esc(p.category)+'" style="min-width:100px"></td>'
+      + '<td><input data-f="price" type="number" min="0" step="1" value="'+esc(p.price)+'" style="width:90px"></td>'
+      + '<td><input data-f="old_price" type="number" min="0" step="1" value="'+esc(p.old_price)+'" style="width:90px"></td>'
+      + '<td><select data-f="available"><option value="yes"'+(String(p.available).toLowerCase()==="no"?"":" selected")+'>متاح</option><option value="no"'+(String(p.available).toLowerCase()==="no"?" selected":"")+'>خلص</option></select></td>'
+      + '<td><button class="small" data-save>حفظ</button></td>'
+      + '</tr>';
+  }).join("");
+}
+
+$("tbl").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-save]");
+  if (!btn) return;
+  var tr = btn.closest("tr"), id = tr.getAttribute("data-id");
+  var fields = {};
+  tr.querySelectorAll("[data-f]").forEach(function(inp){ fields[inp.getAttribute("data-f")] = inp.value; });
+  btn.disabled = true;
+  setMsg($("msg"), "بنحفظ #" + id + "...");
+  call("update", {id: id, fields: fields}).then(function(res){
+    btn.disabled = false;
+    if (!res.ok){ setMsg($("msg"), errText(res.error), "err"); return; }
+    setMsg($("msg"), "اتحفظ #" + id + ".", "ok");
+    reload();
+  }).catch(function(e){ btn.disabled = false; setMsg($("msg"), "مشكلة: " + e.message, "err"); });
+});
+
+function reload(){
+  call("list").then(function(res){
+    if (!res.ok){ setMsg($("msg"), errText(res.error), "err"); return; }
+    render(res.products || []);
+  }).catch(function(e){ setMsg($("msg"), "مشكلة: " + e.message, "err"); });
+}
+$("reloadBtn").addEventListener("click", function(){ setMsg($("msg"), "بنحدّث..."); reload(); });
+
+/* ====== add product ====== */
+function readFile(file){
+  return new Promise(function(ok, bad){
+    if (file.size > 4 * 1024 * 1024){ bad(new Error("الصورة أكبر من 4MB")); return; }
+    var fr = new FileReader();
+    fr.onload = function(){
+      var s = String(fr.result);
+      ok({filename: file.name, mime: file.type, data: s.slice(s.indexOf(",") + 1)});
+    };
+    fr.onerror = function(){ bad(new Error("مش قادر أقرأ الملف")); };
+    fr.readAsDataURL(file);
+  });
+}
+
+$("addBtn").addEventListener("click", function(){
+  var title = $("nTitle").value.trim();
+  var price = $("nPrice").value.trim();
+  if (!title){ setMsg($("msg"), "الاسم مطلوب.", "err"); return; }
+  if (price === ""){ setMsg($("msg"), "السعر مطلوب.", "err"); return; }
+  var btn = $("addBtn");
+  btn.disabled = true;
+  setMsg($("msg"), "بنضيف...");
+  var fields = {
+    title: title,
+    category: $("nCat").value.trim(),
+    price: price,
+    old_price: $("nOld").value.trim(),
+    description: $("nDesc").value.trim(),
+    available: "yes"
+  };
+  var file = $("nImg").files[0];
+  var addPromise = call("add", {fields: fields});
+  var photoPromise = file ? readFile(file) : Promise.resolve(null);
+  Promise.all([addPromise, photoPromise]).then(function(out){
+    var res = out[0], pic = out[1];
+    if (!res.ok) throw new Error(errText(res.error));
+    var newId = res.product && res.product.id;
+    if (pic && newId !== undefined && newId !== null){
+      return call("photo", {filename: pic.filename, mime: pic.mime, data: pic.data, id: newId}).then(function(pr){
+        if (!pr.ok) throw new Error(errText(pr.error));
+        return newId;
+      });
+    }
+    return newId;
+  }).then(function(id){
+    btn.disabled = false;
+    ["nTitle","nCat","nPrice","nOld","nDesc"].forEach(function(k){ $(k).value = ""; });
+    $("nImg").value = "";
+    setMsg($("msg"), "اتضاف المنتج #" + id + (file ? " مع الصورة." : "."), "ok");
+    reload();
+  }).catch(function(e){
+    btn.disabled = false;
+    setMsg($("msg"), e.message, "err");
+  });
+});
+</script>
+</body>
+</html>
